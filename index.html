@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberTools - Security Command Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cyber.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-card glass-panel-strong">
+      <div class="logo-section">
+        <h1 class="logo-title text-gradient-cyber">CyberTools</h1>
+        <p class="logo-subtitle">Security Command Builder</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <h2 class="form-title">Welcome Back</h2>
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" data-testid="input-login-username" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" data-testid="input-login-password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn-primary" data-testid="button-login">
+          <span>Sign In</span>
+        </button>
+        <p class="form-switch">
+          Don't have an account? 
+          <a href="#" id="show-register" data-testid="link-show-register">Create one</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form" style="display: none;">
+        <h2 class="form-title">Create Account</h2>
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input type="text" id="register-username" data-testid="input-register-username" placeholder="Choose a username" required minlength="3">
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" data-testid="input-register-password" placeholder="Choose a password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="register-confirm">Confirm Password</label>
+          <input type="password" id="register-confirm" data-testid="input-register-confirm" placeholder="Confirm your password" required minlength="6">
+        </div>
+        <button type="submit" class="btn-primary" data-testid="button-register">
+          <span>Create Account</span>
+        </button>
+        <p class="form-switch">
+          Already have an account? 
+          <a href="#" id="show-login" data-testid="link-show-login">Sign in</a>
+        </p>
+      </form>
+
+      <div id="auth-error" class="error-message" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Check if already logged in
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      window.location.href = 'dashboard.html';
+    }
+
+    // Form toggle
+    document.getElementById('show-register').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('register-form').style.display = 'block';
+      document.getElementById('auth-error').style.display = 'none';
+    });
+
+    document.getElementById('show-login').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('register-form').style.display = 'none';
+      document.getElementById('login-form').style.display = 'block';
+      document.getElementById('auth-error').style.display = 'none';
+    });
+
+    // Login handler
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      
+      const users = JSON.parse(localStorage.getItem('ct_users_v1') || '{}');
+      
+      if (users[username] && users[username].password === password) {
+        localStorage.setItem('ct_session_v1', username);
+        window.location.href = 'dashboard.html';
+      } else {
+        const errorEl = document.getElementById('auth-error');
+        errorEl.textContent = 'Invalid username or password';
+        errorEl.style.display = 'block';
+      }
+    });
+
+    // Register handler
+    document.getElementById('register-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('register-username').value.trim();
+      const password = document.getElementById('register-password').value;
+      const confirm = document.getElementById('register-confirm').value;
+      
+      const errorEl = document.getElementById('auth-error');
+      
+      if (password !== confirm) {
+        errorEl.textContent = 'Passwords do not match';
+        errorEl.style.display = 'block';
+        return;
+      }
+      
+      const users = JSON.parse(localStorage.getItem('ct_users_v1') || '{}');
+      
+      if (users[username]) {
+        errorEl.textContent = 'Username already exists';
+        errorEl.style.display = 'block';
+        return;
+      }
+      
+      users[username] = { password };
+      localStorage.setItem('ct_users_v1', JSON.stringify(users));
+      localStorage.setItem('ct_session_v1', username);
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

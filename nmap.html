@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nmap Builder - CyberTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cyber.css">
+</head>
+<body>
+  <nav class="top-nav glass-panel">
+    <div class="nav-content">
+      <h1 class="nav-logo text-gradient-cyber">CyberTools</h1>
+      <div class="nav-right">
+        <span class="user-info" data-testid="text-username">Welcome, <strong id="current-user"></strong></span>
+        <a href="dashboard.html" class="nav-link" data-testid="link-dashboard">Dashboard</a>
+        <a href="history.html" class="nav-link" data-testid="link-history">History</a>
+        <a href="about.html" class="nav-link" data-testid="link-about">About</a>
+        <button id="logout-btn" class="btn-outline-danger" data-testid="button-logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="tool-page">
+    <div class="page-header">
+      <h1 class="page-title text-gradient-cyber">Nmap Command Builder</h1>
+      <p class="page-subtitle">Network discovery and security auditing tool</p>
+    </div>
+
+    <div class="tool-layout">
+      <!-- Left Panel: Options -->
+      <div class="options-panel">
+        <!-- Presets -->
+        <div class="glass-panel preset-section">
+          <h3>Quick Presets</h3>
+          <div class="preset-buttons">
+            <button class="preset-btn" data-testid="button-preset-basic" onclick="nmapPresets.basic()">Basic Scan</button>
+            <button class="preset-btn" data-testid="button-preset-aggressive" onclick="nmapPresets.aggressive()">Aggressive</button>
+            <button class="preset-btn" data-testid="button-preset-stealth" onclick="nmapPresets.stealth()">Stealth</button>
+            <button class="preset-btn" data-testid="button-preset-topports" onclick="nmapPresets.topPorts()">Top Ports</button>
+            <button class="preset-btn" data-testid="button-preset-udp" onclick="nmapPresets.udp()">UDP Scan</button>
+          </div>
+        </div>
+
+        <!-- Target -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Target</h3>
+          <div class="option-row">
+            <label class="option-label">
+              Target(s)
+              <button class="help-icon" data-testid="help-target">?
+                <span class="tooltip">IP address, hostname, or CIDR range (e.g., 192.168.1.1 or 10.0.0.0/24)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="target" data-testid="input-target" placeholder="192.168.1.1" value="scanme.nmap.org">
+            </div>
+          </div>
+        </div>
+
+        <!-- Host Discovery -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Host Discovery</h3>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -Pn (Skip host discovery)
+              <button class="help-icon" data-testid="help-pn">?
+                <span class="tooltip">Treat all hosts as online, skip ping</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-pn" data-testid="checkbox-pn">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sn (Ping scan only)
+              <button class="help-icon">?
+                <span class="tooltip">Only discover hosts, don't scan ports</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sn" data-testid="checkbox-sn">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -PS (TCP SYN ping)
+              <button class="help-icon">?
+                <span class="tooltip">Send TCP SYN packets to discover hosts</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-ps" data-testid="checkbox-ps">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -PA (TCP ACK ping)
+              <button class="help-icon">?
+                <span class="tooltip">Send TCP ACK packets to discover hosts</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-pa" data-testid="checkbox-pa">
+            </div>
+          </div>
+        </div>
+
+        <!-- Scan Types -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Scan Types</h3>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -sS (TCP SYN scan)
+              <button class="help-icon" data-testid="help-ss">?
+                <span class="tooltip">Stealth scan, requires root/admin privileges</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-ss" data-testid="checkbox-ss">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sT (TCP connect scan)
+              <button class="help-icon">?
+                <span class="tooltip">Full TCP connection scan, no privileges needed</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-st" data-testid="checkbox-st">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -sU (UDP scan)
+              <button class="help-icon" data-testid="help-su">?
+                <span class="tooltip">Scan UDP ports (slow, requires root)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-su" data-testid="checkbox-su">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sN (TCP NULL scan)
+              <button class="help-icon">?
+                <span class="tooltip">Send packets with no flags set</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sn-null" data-testid="checkbox-sn-null">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sF (TCP FIN scan)
+              <button class="help-icon">?
+                <span class="tooltip">Send packets with FIN flag only</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sf" data-testid="checkbox-sf">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sX (TCP Xmas scan)
+              <button class="help-icon">?
+                <span class="tooltip">Send packets with FIN, PSH, URG flags</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sx" data-testid="checkbox-sx">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -sA (TCP ACK scan)
+              <button class="help-icon">?
+                <span class="tooltip">Map firewall rulesets</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sa" data-testid="checkbox-sa">
+            </div>
+          </div>
+        </div>
+
+        <!-- Port Specification -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Port Specification</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -p (Specific ports)
+              <button class="help-icon">?
+                <span class="tooltip">Comma-separated ports or ranges (e.g., 22,80,443 or 1-1000)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-p" data-testid="input-ports" placeholder="22,80,443">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -p- (All ports)
+              <button class="help-icon">?
+                <span class="tooltip">Scan all 65535 ports (slow)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-p-all" data-testid="checkbox-all-ports">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --top-ports
+              <button class="help-icon">?
+                <span class="tooltip">Scan N most common ports (e.g., 100, 1000)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-top-ports" data-testid="input-top-ports" placeholder="1000">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --port-ratio
+              <button class="help-icon">?
+                <span class="tooltip">Scan ports more common than ratio (0.0-1.0)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-port-ratio" data-testid="input-port-ratio" placeholder="0.5">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -F (Fast mode - top 100 ports)
+              <button class="help-icon">?
+                <span class="tooltip">Scan fewer ports than default</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-f-fast" data-testid="checkbox-fast">
+            </div>
+          </div>
+        </div>
+
+        <!-- Service/Version Detection -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Service/Version Detection</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -sV (Version detection)
+              <button class="help-icon">?
+                <span class="tooltip">Probe open ports to determine service/version info</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-sv" data-testid="checkbox-sv">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --version-intensity
+              <button class="help-icon">?
+                <span class="tooltip">Set version scan intensity (0-9, default 7)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-version-intensity" data-testid="input-version-intensity" placeholder="7">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -O (OS detection)
+              <button class="help-icon">?
+                <span class="tooltip">Enable OS detection</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-o" data-testid="checkbox-o">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> --osscan-guess
+              <button class="help-icon" data-testid="help-osscan-guess">?
+                <span class="tooltip">Guess OS more aggressively</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-osscan-guess" data-testid="checkbox-osscan-guess">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -A (Aggressive scan)
+              <button class="help-icon" data-testid="help-a">?
+                <span class="tooltip">Enable OS detection, version detection, script scanning, traceroute</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-a" data-testid="checkbox-a">
+            </div>
+          </div>
+        </div>
+
+        <!-- Timing and Performance -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Timing & Performance</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -T (Timing template)
+              <button class="help-icon">?
+                <span class="tooltip">0=Paranoid, 1=Sneaky, 2=Polite, 3=Normal, 4=Aggressive, 5=Insane</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <select id="opt-t" data-testid="select-timing">
+                <option value="">None</option>
+                <option value="0">T0 (Paranoid)</option>
+                <option value="1">T1 (Sneaky)</option>
+                <option value="2">T2 (Polite)</option>
+                <option value="3">T3 (Normal)</option>
+                <option value="4">T4 (Aggressive)</option>
+                <option value="5">T5 (Insane)</option>
+              </select>
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --min-rate
+              <button class="help-icon">?
+                <span class="tooltip">Send packets no slower than N per second</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-min-rate" data-testid="input-min-rate" placeholder="100">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --max-retries
+              <button class="help-icon">?
+                <span class="tooltip">Cap number of port scan probe retransmissions</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-max-retries" data-testid="input-max-retries" placeholder="3">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --host-timeout
+              <button class="help-icon">?
+                <span class="tooltip">Give up on target after this long (e.g., 30m, 1h)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-host-timeout" data-testid="input-host-timeout" placeholder="30m">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --scan-delay
+              <button class="help-icon">?
+                <span class="tooltip">Adjust delay between probes (e.g., 100ms, 1s)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-scan-delay" data-testid="input-scan-delay" placeholder="100ms">
+            </div>
+          </div>
+        </div>
+
+        <!-- NSE Scripts -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">NSE Scripts</h3>
+          <div class="option-row">
+            <label class="option-label">
+              --script
+              <button class="help-icon">?
+                <span class="tooltip">Run NSE scripts (e.g., default, vuln, http-*)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-script" data-testid="input-script" placeholder="default">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --script-args
+              <button class="help-icon">?
+                <span class="tooltip">Provide arguments to scripts (e.g., user=foo,pass=bar)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-script-args" data-testid="input-script-args" placeholder="">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --script-trace
+              <button class="help-icon">?
+                <span class="tooltip">Show all data sent and received</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-script-trace" data-testid="checkbox-script-trace">
+            </div>
+          </div>
+        </div>
+
+        <!-- Firewall/IDS Evasion -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Firewall/IDS Evasion</h3>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -f (Fragment packets)
+              <button class="help-icon" data-testid="help-f">?
+                <span class="tooltip">Fragment IP packets to evade firewalls</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-f" data-testid="checkbox-f">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> -D (Decoy scan)
+              <button class="help-icon" data-testid="help-d">?
+                <span class="tooltip">Cloak scan with decoys (e.g., RND:10 or IP1,IP2,ME)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-d" data-testid="input-decoy" placeholder="RND:10">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -S (Spoof source address)
+              <button class="help-icon">?
+                <span class="tooltip">Spoof source IP address</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-s" data-testid="input-spoof" placeholder="">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label danger">
+              <span class="danger-marker">⚠</span> --data-length
+              <button class="help-icon" data-testid="help-data-length">?
+                <span class="tooltip">Append random data to packets</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-data-length" data-testid="input-data-length" placeholder="25">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --source-port
+              <button class="help-icon">?
+                <span class="tooltip">Use given port number for source port</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-source-port" data-testid="input-source-port" placeholder="53">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --mtu
+              <button class="help-icon">?
+                <span class="tooltip">Use given MTU for packet fragmentation</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-mtu" data-testid="input-mtu" placeholder="24">
+            </div>
+          </div>
+        </div>
+
+        <!-- Output -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Output</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -oN (Normal output file)
+              <button class="help-icon">?
+                <span class="tooltip">Save results to normal format file</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-on" data-testid="input-on" placeholder="scan.txt">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -oX (XML output file)
+              <button class="help-icon">?
+                <span class="tooltip">Save results to XML file</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-ox" data-testid="input-ox" placeholder="scan.xml">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -oG (Greppable output)
+              <button class="help-icon">?
+                <span class="tooltip">Save results in greppable format</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="opt-og" data-testid="input-og" placeholder="scan.gnmap">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --append-output
+              <button class="help-icon">?
+                <span class="tooltip">Append to rather than overwrite output files</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-append-output" data-testid="checkbox-append-output">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -v (Verbose)
+              <button class="help-icon">?
+                <span class="tooltip">Increase verbosity level (use twice for more)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-v" data-testid="checkbox-v">
+            </div>
+          </div>
+        </div>
+
+        <!-- Misc Options -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Miscellaneous</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -6 (IPv6 scan)
+              <button class="help-icon">?
+                <span class="tooltip">Enable IPv6 scanning</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-6" data-testid="checkbox-6">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -r (Don't randomize)
+              <button class="help-icon">?
+                <span class="tooltip">Scan ports consecutively instead of random</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-r" data-testid="checkbox-r">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --traceroute
+              <button class="help-icon">?
+                <span class="tooltip">Trace hop path to each host</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-traceroute" data-testid="checkbox-traceroute">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --reason
+              <button class="help-icon">?
+                <span class="tooltip">Display reason a port is in particular state</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="opt-reason" data-testid="checkbox-reason">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Preview & Actions -->
+      <div class="preview-panel">
+        <!-- Danger Warning (hidden by default) -->
+        <div id="danger-warning" class="danger-warning" style="display: none;">
+          <div class="warning-header">
+            <span>⚠️ WARNING: Potentially Intrusive Command</span>
+          </div>
+          <p class="warning-text">
+            This command contains flags that may be intrusive or require authorization. 
+            Ensure you have explicit permission before executing this scan.
+          </p>
+          <label class="warning-checkbox">
+            <input type="checkbox" id="danger-acknowledge" data-testid="checkbox-danger-acknowledge">
+            <span>I understand this command may be intrusive and I have permission to execute it</span>
+          </label>
+        </div>
+
+        <!-- Preview -->
+        <div class="glass-panel command-preview">
+          <div class="preview-header">
+            <h3>Command Preview</h3>
+          </div>
+          <div class="preview-code" id="command-preview" data-testid="text-command-preview">nmap scanme.nmap.org</div>
+          <div class="preview-actions">
+            <button class="btn-outline" onclick="copyCommand()" data-testid="button-copy">
+              Copy
+            </button>
+            <button class="btn-secondary" onclick="copyWithExplanation()" data-testid="button-copy-explain">
+              Copy + Explanation
+            </button>
+            <button class="btn-primary" id="download-btn" onclick="downloadCommand()" data-testid="button-download">
+              Download
+            </button>
+            <button class="btn-success" onclick="saveToHistory()" data-testid="button-save-history">
+              Save to History
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/nmap.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('current-user').textContent = getCurrentUser();
+    document.getElementById('logout-btn').addEventListener('click', logout);
+    
+    // Initialize on load
+    nmapInit();
+  </script>
+</body>
+</html>

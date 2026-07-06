@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - CyberTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cyber.css">
+</head>
+<body>
+  <nav class="top-nav glass-panel">
+    <div class="nav-content">
+      <h1 class="nav-logo text-gradient-cyber">CyberTools</h1>
+      <div class="nav-right">
+        <span class="user-info" data-testid="text-username">Welcome, <strong id="current-user"></strong></span>
+        <a href="dashboard.html" class="nav-link" data-testid="link-dashboard">Dashboard</a>
+        <a href="history.html" class="nav-link" data-testid="link-history">History</a>
+        <button id="logout-btn" class="btn-outline-danger" data-testid="button-logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="about-container">
+    <div class="about-content glass-panel">
+      <h1 class="page-title text-gradient-cyber">About CyberTools</h1>
+      
+      <section class="about-section">
+        <h2>What is CyberTools?</h2>
+        <p>CyberTools is a static web application designed to help security professionals generate well-documented command-line instructions for popular security tools. This application does <strong>not</strong> execute any commands—it only generates command strings that you can review, understand, and execute manually in your own environment.</p>
+      </section>
+
+      <section class="about-section warning-section">
+        <h2 class="warning-title">⚠️ Responsible Use Warning</h2>
+        <div class="warning-box danger-glow">
+          <h3>Legal and Ethical Responsibilities</h3>
+          <ul>
+            <li><strong>Authorization Required:</strong> Never scan networks, systems, or applications without explicit written permission from the owner.</li>
+            <li><strong>Legal Consequences:</strong> Unauthorized scanning may violate laws such as the Computer Fraud and Abuse Act (CFAA) in the United States and similar legislation worldwide.</li>
+            <li><strong>Professional Ethics:</strong> Always operate within the scope of authorized penetration testing engagements or bug bounty programs.</li>
+            <li><strong>Damage Prevention:</strong> Some scanning techniques can disrupt services or trigger security alerts. Use caution and select appropriate scan types.</li>
+            <li><strong>Data Privacy:</strong> Respect privacy laws and regulations when handling any discovered information.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <h2>Supported Tools</h2>
+        <div class="tools-info">
+          <div class="tool-info-item">
+            <h3>Nmap (Active)</h3>
+            <p>Network exploration and security auditing tool with ~50 configurable options including scan types, timing, NSE scripts, and evasion techniques.</p>
+          </div>
+          <div class="tool-info-item">
+            <h3>Gobuster (Active)</h3>
+            <p>Directory, DNS, and VHost discovery tool with support for multiple modes and custom wordlists.</p>
+          </div>
+          <div class="tool-info-item coming-soon-info">
+            <h3>SQLmap (Coming Soon)</h3>
+            <p>Planned support for SQL injection detection and exploitation command generation.</p>
+          </div>
+          <div class="tool-info-item coming-soon-info">
+            <h3>Masscan (Coming Soon)</h3>
+            <p>Planned support for high-speed TCP port scanning command generation.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section">
+        <h2>Features</h2>
+        <ul class="features-list">
+          <li>🔧 <strong>Command Generation:</strong> Build complex commands with an intuitive interface</li>
+          <li>📚 <strong>Built-in Help:</strong> Tooltips and explanations for every option</li>
+          <li>⚠️ <strong>Danger Detection:</strong> Visual warnings for potentially intrusive operations</li>
+          <li>💾 <strong>History Management:</strong> Save, load, and search your command history</li>
+          <li>📋 <strong>Export Options:</strong> Copy to clipboard or download as .sh/.txt files</li>
+          <li>🎯 <strong>Presets:</strong> Quick-start templates for common scanning scenarios</li>
+          <li>📖 <strong>Command Explanations:</strong> Auto-generated descriptions of what each command does</li>
+        </ul>
+      </section>
+
+      <section class="about-section">
+        <h2>How to Use</h2>
+        <ol class="usage-steps">
+          <li>Select a tool from the <a href="dashboard.html">Dashboard</a></li>
+          <li>Configure options using checkboxes, text inputs, and dropdowns</li>
+          <li>Review the live command preview</li>
+          <li>For dangerous commands, acknowledge the warning and confirm you have permission</li>
+          <li>Copy the command, download it, or save it to your history</li>
+          <li>Execute the command manually in your authorized environment</li>
+        </ol>
+      </section>
+
+      <section class="about-section">
+        <h2>Privacy & Data</h2>
+        <p>All data is stored locally in your browser using localStorage. No data is sent to any server. Your commands, credentials, and history remain on your device only.</p>
+        <p>LocalStorage keys used: <code>ct_users_v1</code>, <code>ct_session_v1</code>, <code>ct_hist_v1</code>, <code>ct_load_entry</code></p>
+      </section>
+
+      <section class="about-section">
+        <h2>Project Information</h2>
+        <p><strong>Version:</strong> 1.0.0</p>
+        <p><strong>Type:</strong> Static Web Application (HTML/CSS/JavaScript)</p>
+        <p><strong>License:</strong> Educational and Professional Use</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('current-user').textContent = getCurrentUser();
+    document.getElementById('logout-btn').addEventListener('click', logout);
+  </script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gobuster Builder - CyberTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cyber.css">
+</head>
+<body>
+  <nav class="top-nav glass-panel">
+    <div class="nav-content">
+      <h1 class="nav-logo text-gradient-cyber">CyberTools</h1>
+      <div class="nav-right">
+        <span class="user-info" data-testid="text-username">Welcome, <strong id="current-user"></strong></span>
+        <a href="dashboard.html" class="nav-link" data-testid="link-dashboard">Dashboard</a>
+        <a href="history.html" class="nav-link" data-testid="link-history">History</a>
+        <a href="about.html" class="nav-link" data-testid="link-about">About</a>
+        <button id="logout-btn" class="btn-outline-danger" data-testid="button-logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="tool-page">
+    <div class="page-header">
+      <h1 class="page-title text-gradient-cyber">Gobuster Command Builder</h1>
+      <p class="page-subtitle">Directory, DNS, and VHost discovery tool</p>
+    </div>
+
+    <div class="tool-layout">
+      <!-- Left Panel: Options -->
+      <div class="options-panel">
+        <!-- Presets -->
+        <div class="glass-panel preset-section">
+          <h3>Quick Presets</h3>
+          <div class="preset-buttons">
+            <button class="preset-btn" data-testid="button-preset-dir-basic" onclick="gobusterPresets.dirBasic()">Dir: Basic</button>
+            <button class="preset-btn" data-testid="button-preset-dir-php" onclick="gobusterPresets.dirPHP()">Dir: PHP</button>
+            <button class="preset-btn" data-testid="button-preset-dir-comprehensive" onclick="gobusterPresets.dirComprehensive()">Dir: Comprehensive</button>
+            <button class="preset-btn" data-testid="button-preset-dns" onclick="gobusterPresets.dns()">DNS Subdomain</button>
+            <button class="preset-btn" data-testid="button-preset-vhost" onclick="gobusterPresets.vhost()">VHost Discovery</button>
+          </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Mode</h3>
+          <div class="option-row">
+            <label class="option-label">
+              Mode
+              <button class="help-icon" data-testid="help-mode">?
+                <span class="tooltip">dir = directory/file brute-force, dns = DNS subdomain, vhost = virtual host</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <select id="mode" data-testid="select-mode">
+                <option value="dir">dir (Directory/File)</option>
+                <option value="dns">dns (DNS Subdomain)</option>
+                <option value="vhost">vhost (Virtual Host)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Target</h3>
+          <div class="option-row">
+            <label class="option-label">
+              Target URL / Domain
+              <button class="help-icon" data-testid="help-target">?
+                <span class="tooltip">For dir/vhost: full URL (http://example.com). For dns: domain name (example.com)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="target" data-testid="input-target" placeholder="https://example.com" value="https://example.com">
+            </div>
+          </div>
+        </div>
+
+        <!-- Wordlist -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Wordlist</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -w (Wordlist path)
+              <button class="help-icon" data-testid="help-wordlist">?
+                <span class="tooltip">Path to wordlist file (e.g., /usr/share/wordlists/dirb/common.txt)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="wordlist" data-testid="input-wordlist" placeholder="/path/to/wordlist.txt" value="/usr/share/wordlists/dirb/common.txt">
+            </div>
+          </div>
+        </div>
+
+        <!-- Directory Mode Options -->
+        <div class="glass-panel options-group" id="dir-options">
+          <h3 class="group-header">Directory Mode Options</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -x (File extensions)
+              <button class="help-icon" data-testid="help-extensions">?
+                <span class="tooltip">Comma-separated extensions (e.g., php,html,txt)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="extensions" data-testid="input-extensions" placeholder="php,html,txt">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -s (Status codes)
+              <button class="help-icon">?
+                <span class="tooltip">Positive status codes (e.g., 200,204,301,302,307)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="status-codes" data-testid="input-status-codes" placeholder="200,204,301,302,307">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -b (Exclude status codes)
+              <button class="help-icon">?
+                <span class="tooltip">Negative status codes to exclude (e.g., 404)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="exclude-status" data-testid="input-exclude-status" placeholder="404">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -r (Follow redirects)
+              <button class="help-icon">?
+                <span class="tooltip">Follow redirects</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="follow-redirects" data-testid="checkbox-follow-redirects">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -e (Expanded mode)
+              <button class="help-icon">?
+                <span class="tooltip">Show full URLs in output</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="expanded" data-testid="checkbox-expanded">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -k (Skip TLS verification)
+              <button class="help-icon">?
+                <span class="tooltip">Skip SSL certificate verification</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="skip-tls" data-testid="checkbox-skip-tls">
+            </div>
+          </div>
+        </div>
+
+        <!-- DNS Mode Options -->
+        <div class="glass-panel options-group" id="dns-options" style="display: none;">
+          <h3 class="group-header">DNS Mode Options</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -r (DNS server)
+              <button class="help-icon">?
+                <span class="tooltip">Use custom DNS server (e.g., 8.8.8.8)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="dns-server" data-testid="input-dns-server" placeholder="8.8.8.8">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -c (Show CNAME records)
+              <button class="help-icon">?
+                <span class="tooltip">Show CNAME records</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="show-cname" data-testid="checkbox-show-cname">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -i (Show IP addresses)
+              <button class="help-icon">?
+                <span class="tooltip">Show IP addresses</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="show-ips" data-testid="checkbox-show-ips">
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Options -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Performance</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -t (Threads)
+              <button class="help-icon" data-testid="help-threads">?
+                <span class="tooltip">Number of concurrent threads (default: 10)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="number" id="threads" data-testid="input-threads" placeholder="10" value="10" min="1" max="100">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --delay
+              <button class="help-icon">?
+                <span class="tooltip">Time to wait between requests (e.g., 100ms, 1s)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="delay" data-testid="input-delay" placeholder="0s">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --timeout
+              <button class="help-icon">?
+                <span class="tooltip">HTTP timeout (e.g., 10s, 1m)</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="timeout" data-testid="input-timeout" placeholder="10s">
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Options -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Output</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -o (Output file)
+              <button class="help-icon">?
+                <span class="tooltip">Write results to file</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="output-file" data-testid="input-output-file" placeholder="results.txt">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -q (Quiet mode)
+              <button class="help-icon">?
+                <span class="tooltip">Don't print banner and other noise</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="quiet" data-testid="checkbox-quiet">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -v (Verbose)
+              <button class="help-icon">?
+                <span class="tooltip">Verbose output</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="verbose" data-testid="checkbox-verbose">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --no-progress
+              <button class="help-icon">?
+                <span class="tooltip">Don't display progress</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="no-progress" data-testid="checkbox-no-progress">
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced Options -->
+        <div class="glass-panel options-group">
+          <h3 class="group-header">Advanced</h3>
+          <div class="option-row">
+            <label class="option-label">
+              -a (User agent)
+              <button class="help-icon">?
+                <span class="tooltip">Set custom User-Agent string</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="user-agent" data-testid="input-user-agent" placeholder="Mozilla/5.0...">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -H (Headers)
+              <button class="help-icon">?
+                <span class="tooltip">Custom headers (e.g., "Authorization: Bearer token")</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="headers" data-testid="input-headers" placeholder='Header: Value'>
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -c (Cookies)
+              <button class="help-icon">?
+                <span class="tooltip">Cookies to use for requests (e.g., "session=abc123")</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="cookies" data-testid="input-cookies" placeholder="name=value">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -U (Username)
+              <button class="help-icon">?
+                <span class="tooltip">Username for Basic Auth</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="username" data-testid="input-username" placeholder="user">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              -P (Password)
+              <button class="help-icon">?
+                <span class="tooltip">Password for Basic Auth</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="text" id="password" data-testid="input-password" placeholder="pass">
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="option-label">
+              --wildcard
+              <button class="help-icon">?
+                <span class="tooltip">Force continued operation when wildcard found</span>
+              </button>
+            </label>
+            <div class="option-control">
+              <input type="checkbox" id="wildcard" data-testid="checkbox-wildcard">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Preview & Actions -->
+      <div class="preview-panel">
+        <!-- Preview -->
+        <div class="glass-panel command-preview">
+          <div class="preview-header">
+            <h3>Command Preview</h3>
+          </div>
+          <div class="preview-code" id="command-preview" data-testid="text-command-preview">gobuster dir -u https://example.com -w /usr/share/wordlists/dirb/common.txt -t 10</div>
+          <div class="preview-actions">
+            <button class="btn-outline" onclick="copyCommand()" data-testid="button-copy">
+              Copy
+            </button>
+            <button class="btn-secondary" onclick="copyWithExplanation()" data-testid="button-copy-explain">
+              Copy + Explanation
+            </button>
+            <button class="btn-primary" onclick="downloadCommand()" data-testid="button-download">
+              Download
+            </button>
+            <button class="btn-success" onclick="saveToHistory()" data-testid="button-save-history">
+              Save to History
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/gobuster.js"></script>
+  <script>
+    requireAuth();
+    document.getElementById('current-user').textContent = getCurrentUser();
+    document.getElementById('logout-btn').addEventListener('click', logout);
+    
+    // Initialize on load
+    gobusterInit();
+  </script>
+</body>
+</html>
